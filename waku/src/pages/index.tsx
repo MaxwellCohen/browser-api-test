@@ -1,7 +1,7 @@
 import { Suspense } from 'react';
 import * as reactDom from 'react-dom';
 import { Link } from 'waku';
-import { FrameworkSwitcher } from '../../../shared/FrameworkSwitcher';
+import { FrameworkSwitcher } from '../components/framework-switcher';
 import { SsrProofLab } from '../components/ssr-proof-lab';
 import { WithUseClient } from '../components/with-use-client';
 
