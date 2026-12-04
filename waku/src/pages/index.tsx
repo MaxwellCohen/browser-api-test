@@ -1,30 +1,19 @@
 import { Suspense } from 'react';
-import { WithoutUseClient } from './without-use-client';
+import { WithUseClient } from '../components/with-use-client';
 
 export default async function HomePage() {
+  return (
+    <>
+      <div>
+        <h1>Hello World</h1>
+      </div>
 
-  return (<>
-    <div>
-     <h1>Hello World</h1>
-    </div>
- 
-    <Suspense fallback={<div>from server...</div>}>
-     <WithoutUseClient />
- 
-    </Suspense>
-   </>
-   );
+      <Suspense fallback={<div>from server...</div>}>
+        <WithUseClient />
+      </Suspense>
+    </>
+  );
 }
-
-const getData = async () => {
-  const data = {
-    title: 'Waku',
-    headline: 'Waku',
-    body: 'Hello world!',
-  };
-
-  return data;
-};
 
 export const getConfig = async () => {
   return {

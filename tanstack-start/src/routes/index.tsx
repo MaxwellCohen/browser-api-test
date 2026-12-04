@@ -1,5 +1,5 @@
 import { createFileRoute } from '@tanstack/react-router'
-import { WithoutUseClient } from './without-use-client';
+import { WithoutUseClient } from '../components/without-use-client';
 import { Suspense } from 'react';
 
 export const Route = createFileRoute('/')({ component: Home })

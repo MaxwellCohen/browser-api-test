@@ -1,12 +1,22 @@
+import { Suspense } from 'react';
+import { WithoutUseClient } from '../components/without-use-client';
 
-import {use} from 'react'
-import {browser} from 'react-dom'
-import { Counter } from './Counter'
+export default async function WithoutUseClientPage() {
+  return (
+    <>
+      <div>
+        <h1>Without &quot;use client&quot;</h1>
+      </div>
 
-
-export function WithoutUseClient() {
-    console.log('WithoutUseClient rendered')
-    use(browser())
-    console.log('WithoutUseClient rendered after browser')
-    return <Counter />
+      <Suspense fallback={<div>from server...</div>}>
+        <WithoutUseClient />
+      </Suspense>
+    </>
+  );
 }
+
+export const getConfig = async () => {
+  return {
+    render: 'dynamic',
+  } as const;
+};

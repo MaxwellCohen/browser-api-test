@@ -1,6 +1,6 @@
 
 import { Suspense } from "react";
-import { WithoutUseClient } from "./without-use-client";
+import { WithoutUseClient } from "@/components/without-use-client";
 
 export default function Home() {
   return (<>
