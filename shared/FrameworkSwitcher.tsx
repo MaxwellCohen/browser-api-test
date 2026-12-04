@@ -6,9 +6,16 @@ import { FRAMEWORKS, frameworkDevUrl } from "./frameworks.mjs";
 
 /** @typedef {import('./frameworks.mjs').FrameworkId} FrameworkId */
 
+function siblingHostname() {
+  if (typeof window === "undefined") return "127.0.0.1";
+  const host = window.location.hostname;
+  return host === "localhost" || host === "127.0.0.1" ? host : "127.0.0.1";
+}
+
 /** @param {{ current: FrameworkId }} props */
 export function FrameworkSwitcher({ current }) {
   const headingId = useId();
+  const hostname = siblingHostname();
 
   return (
     <nav
@@ -24,13 +31,13 @@ export function FrameworkSwitcher({ current }) {
         </h2>
         <p className="text-xs text-zinc-700 dark:text-zinc-300">
           Opens the matching <code className="font-mono">dev:all</code> port
-          (3001–3004).
+          (3001–3004) on this host.
         </p>
       </div>
       <ul className="mt-3 grid grid-cols-1 gap-2 sm:grid-cols-2 lg:grid-cols-4">
         {FRAMEWORKS.map((fw) => {
           const isCurrent = fw.id === current;
-          const href = frameworkDevUrl(fw.port);
+          const href = frameworkDevUrl(fw.port, hostname);
           return (
             <li key={fw.id}>
               {isCurrent ? (
