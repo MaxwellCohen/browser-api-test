@@ -14,6 +14,7 @@ Side-by-side comparison of React canary's `use(browser())` API (`import { browse
 1. **Server shell + `<Suspense>` fallback during SSR**: `use(browser())` throws a recoverable React marker (`Symbol.for('react.recoverable')`) during server rendering so React emits the `<Suspense>` fallback in the initial HTML without executing browser-only code on the server.
 2. **Synchronous browser-only APIs on first client render**: After `use(browser())`, `Counter` synchronously reads `window.innerWidth`/`window.innerHeight`, `window.location.href`, `navigator.language`, `Intl.DateTimeFormat().resolvedOptions().timeZone`, and `window.localStorage` without `typeof window` guards, `useEffect` flicker, or hydration mismatches.
 3. **`"use client"` vs without `"use client"`**: Non-RSC frameworks (`pages-router`, `tanstack-start`) render both patterns live side by side on `/`. RSC frameworks (`app-router`, `waku`) probe `typeof reactDom.browser` on the server (`"undefined"`) and provide a dynamic `/without-use-client` route to reproduce the RSC error without breaking production builds.
+4. **Interactive SSR Proof Lab**: Each home page includes a client panel that re-fetches the current route (and intentional failure routes) as raw HTML, then checks that Suspense fallbacks are present, browser-only panel text is absent, and failure routes surface the expected SSR/RSC error signals — without navigating into a blank error page.
 
 ## Commands
 

@@ -1,5 +1,6 @@
 import { Suspense } from 'react';
 import { Link, createFileRoute } from '@tanstack/react-router';
+import { SsrProofLab } from '../components/SsrProofLab';
 import { WithUseClient } from '../components/with-use-client';
 import { WithoutUseClient } from '../components/without-use-client';
 
@@ -72,6 +73,18 @@ function Home() {
           </Suspense>
         </section>
       </div>
+
+      <SsrProofLab
+        frameworkName="TanStack Start"
+        expectFallbackCount={2}
+        failureRoutes={[
+          {
+            path: '/without-suspense',
+            kind: 'without-suspense',
+            label: 'Missing Suspense boundary',
+          },
+        ]}
+      />
 
       <nav className="border-t border-zinc-200 pt-4 text-sm dark:border-zinc-800">
         <Link

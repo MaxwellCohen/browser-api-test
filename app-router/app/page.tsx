@@ -1,6 +1,7 @@
 import { Suspense } from "react";
 import Link from "next/link";
 import * as reactDom from "react-dom";
+import { SsrProofLab } from "@/components/SsrProofLab";
 import { WithUseClient } from "@/components/with-use-client";
 
 export default function Home() {
@@ -94,6 +95,23 @@ export default function Home() {
           </div>
         </section>
       </div>
+
+      <SsrProofLab
+        frameworkName="Next.js App Router"
+        expectFallbackCount={1}
+        failureRoutes={[
+          {
+            path: "/without-use-client",
+            kind: "without-use-client",
+            label: "RSC missing browser()",
+          },
+          {
+            path: "/without-suspense",
+            kind: "without-suspense",
+            label: "Missing Suspense boundary",
+          },
+        ]}
+      />
 
       <nav className="border-t border-zinc-200 pt-4 text-sm dark:border-zinc-800">
         <Link

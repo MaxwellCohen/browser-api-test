@@ -1,6 +1,7 @@
 import { Suspense } from 'react';
 import * as reactDom from 'react-dom';
 import { Link } from 'waku';
+import { SsrProofLab } from '../components/ssr-proof-lab';
 import { WithUseClient } from '../components/with-use-client';
 
 export default async function HomePage() {
@@ -96,6 +97,23 @@ export default async function HomePage() {
           </div>
         </section>
       </div>
+
+      <SsrProofLab
+        frameworkName="Waku"
+        expectFallbackCount={1}
+        failureRoutes={[
+          {
+            path: '/without-use-client',
+            kind: 'without-use-client',
+            label: 'RSC missing browser()',
+          },
+          {
+            path: '/without-suspense',
+            kind: 'without-suspense',
+            label: 'Missing Suspense boundary',
+          },
+        ]}
+      />
 
       <nav className="border-t border-zinc-200 pt-4 text-sm dark:border-zinc-800">
         <Link
