@@ -13,5 +13,6 @@
     "exactOptionalPropertyTypes": true,
     "jsx": "react-jsx",
     "types": ["react/canary", "react-dom/canary"]
-  }
+  },
+  "include": ["**/*.ts", "**/*.tsx", "../shared/modules.d.ts"]
 }

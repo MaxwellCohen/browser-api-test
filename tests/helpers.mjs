@@ -4,11 +4,23 @@ import { existsSync } from 'node:fs';
 import net from 'node:net';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import {
+  CLIENT_ONLY_TEXT,
+  FALLBACK_TEXT,
+  FLIGHT_ERROR_CHUNK_RE,
+  countOccurrences,
+  stripScripts,
+} from '../shared/ssr-html.mjs';
+
+export {
+  CLIENT_ONLY_TEXT,
+  FALLBACK_TEXT,
+  FLIGHT_ERROR_CHUNK_RE,
+  countOccurrences,
+  stripScripts,
+};
 
 export const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
-export const FALLBACK_TEXT = 'from server... (waiting for browser)';
-export const CLIENT_ONLY_TEXT = 'Browser APIs active (rendered on client only)';
-export const FLIGHT_ERROR_CHUNK_RE = /\d+:E\{\\"digest\\":/;
 
 export function getFreePort() {
   return new Promise((resolve, reject) => {
@@ -43,11 +55,29 @@ export async function waitForServer(url, proc, getLogs, timeoutMs = 15_000) {
   );
 }
 
+function killProcessTree(proc, signal) {
+  if (!proc.pid) return;
+  if (process.platform === 'win32') {
+    proc.kill(signal);
+    return;
+  }
+  try {
+    process.kill(-proc.pid, signal);
+  } catch {
+    try {
+      proc.kill(signal);
+    } catch {
+      // Already exited.
+    }
+  }
+}
+
 export async function withServer({ cmd, args, cwd, env, url }, fn) {
   const proc = spawn(cmd, args, {
     cwd,
     env: { ...process.env, ...env },
     stdio: ['ignore', 'pipe', 'pipe'],
+    detached: process.platform !== 'win32',
   });
   let logs = '';
   proc.stdout.on('data', (chunk) => {
@@ -66,10 +96,10 @@ export async function withServer({ cmd, args, cwd, env, url }, fn) {
     });
   } finally {
     if (proc.exitCode === null) {
-      proc.kill('SIGTERM');
+      killProcessTree(proc, 'SIGTERM');
       await new Promise((resolve) => {
         const timer = setTimeout(() => {
-          if (proc.exitCode === null) proc.kill('SIGKILL');
+          if (proc.exitCode === null) killProcessTree(proc, 'SIGKILL');
           resolve();
         }, 3000);
         proc.once('exit', () => {
@@ -79,14 +109,6 @@ export async function withServer({ cmd, args, cwd, env, url }, fn) {
       });
     }
   }
-}
-
-export function countOccurrences(haystack, needle) {
-  return haystack.split(needle).length - 1;
-}
-
-export function stripScripts(html) {
-  return html.replace(/<script\b[^>]*>[\s\S]*?<\/script>/gi, '');
 }
 
 export function assertBuilt(relativePath, appName) {
@@ -101,7 +123,12 @@ export const APP_SERVERS = {
   'app-router': {
     buildMarker: 'app-router/.next/BUILD_ID',
     expectedPanels: 1,
+    expectFallbackCount: 1,
     storageKey: 'browser-api-test:app-router:with-use-client',
+    failureRoutes: [
+      { path: '/without-use-client', kind: 'without-use-client' },
+      { path: '/without-suspense', kind: 'without-suspense' },
+    ],
     create(port) {
       return {
         cmd: path.join(ROOT, 'app-router/node_modules/.bin/next'),
@@ -113,7 +140,9 @@ export const APP_SERVERS = {
   'pages-router': {
     buildMarker: 'pages-router/.next/BUILD_ID',
     expectedPanels: 2,
+    expectFallbackCount: 2,
     storageKey: 'browser-api-test:pages-router:with-use-client',
+    failureRoutes: [{ path: '/without-suspense', kind: 'without-suspense' }],
     create(port) {
       return {
         cmd: path.join(ROOT, 'pages-router/node_modules/.bin/next'),
@@ -125,7 +154,9 @@ export const APP_SERVERS = {
   'tanstack-start': {
     buildMarker: 'tanstack-start/.output/server/index.mjs',
     expectedPanels: 2,
+    expectFallbackCount: 2,
     storageKey: 'browser-api-test:tanstack-start:with-use-client',
+    failureRoutes: [{ path: '/without-suspense', kind: 'without-suspense' }],
     create(port) {
       return {
         cmd: process.execPath,
@@ -138,7 +169,12 @@ export const APP_SERVERS = {
   waku: {
     buildMarker: 'waku/dist/public/index.html',
     expectedPanels: 1,
+    expectFallbackCount: 1,
     storageKey: 'browser-api-test:waku:with-use-client',
+    failureRoutes: [
+      { path: '/without-use-client', kind: 'without-use-client' },
+      { path: '/without-suspense', kind: 'without-suspense' },
+    ],
     create(port) {
       return {
         cmd: path.join(ROOT, 'waku/node_modules/.bin/waku'),
