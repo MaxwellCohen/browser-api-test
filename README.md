@@ -23,7 +23,13 @@ Install dependencies for all four apps:
 npm run install:all
 ```
 
-Run dev servers side by side on non-colliding ports:
+Run all four frameworks at once (color-prefixed logs, Ctrl+C stops every child):
+
+```bash
+npm run dev:all
+```
+
+Or start them individually on non-colliding ports:
 
 ```bash
 npm run dev:app-router      # http://localhost:3001

@@ -13,7 +13,8 @@
     "dev:app-router": "npm run dev --prefix app-router -- -p 3001",
     "dev:pages-router": "pnpm --dir pages-router run dev -- -p 3002",
     "dev:tanstack-start": "npm run dev --prefix tanstack-start -- --port 3003",
-    "dev:waku": "pnpm --dir waku run dev -- -p 3004"
+    "dev:waku": "pnpm --dir waku run dev -- -p 3004",
+    "dev:all": "node scripts/dev-all.mjs"
   },
   "devDependencies": {
     "playwright": "^1.51.0"
