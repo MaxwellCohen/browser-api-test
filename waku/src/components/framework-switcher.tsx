@@ -1,10 +1,11 @@
-// @ts-nocheck
 "use client";
 
 import { useId } from "react";
-import { FRAMEWORKS, frameworkDevUrl } from "../../../shared/frameworks.mjs";
-
-/** @typedef {import('../../../shared/frameworks.mjs').FrameworkId} FrameworkId */
+import {
+  FRAMEWORKS,
+  frameworkDevUrl,
+  type FrameworkId,
+} from "../../../shared/frameworks.mjs";
 
 function siblingHostname() {
   if (typeof window === "undefined") return "127.0.0.1";
@@ -12,8 +13,7 @@ function siblingHostname() {
   return host === "localhost" || host === "127.0.0.1" ? host : "127.0.0.1";
 }
 
-/** @param {{ current: FrameworkId }} props */
-export function FrameworkSwitcher({ current }) {
+export function FrameworkSwitcher({ current }: { current: FrameworkId }) {
   const headingId = useId();
   const hostname = siblingHostname();
 

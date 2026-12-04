@@ -1,4 +1,3 @@
-// @ts-nocheck
 "use client";
 
 import { useId, useState } from "react";
@@ -9,20 +8,43 @@ import {
   formatProofReportMarkdown,
 } from "../../../shared/ssr-html.mjs";
 
-/**
- * @typedef {{ path: string, kind: 'without-use-client' | 'without-suspense', label: string }} FailureRoute
- */
+export type FailureRoute = {
+  path: string;
+  kind: "without-use-client" | "without-suspense";
+  label: string;
+};
 
-/** @param {{ frameworkName: string, expectFallbackCount: number, failureRoutes?: FailureRoute[] }} props */
+type HomeAnalysis = ReturnType<typeof analyzeSsrHtml>;
+type FailureAnalysis = ReturnType<typeof analyzeFailureProbe> & {
+  path: string;
+  label: string;
+};
+
+type LabState =
+  | { status: "idle" }
+  | { status: "running" }
+  | {
+      status: "ready";
+      home: HomeAnalysis;
+      failures: FailureAnalysis[];
+      htmlExcerpt: string;
+      fetchedAt: string;
+    }
+  | { status: "error"; message: string };
+
 export function SsrProofLab({
   frameworkName,
   expectFallbackCount,
   failureRoutes = [],
+}: {
+  frameworkName: string;
+  expectFallbackCount: number;
+  failureRoutes?: FailureRoute[];
 }) {
   const headingId = useId();
   const previewId = useId();
-  const [state, setState] = useState({ status: "idle" });
-  const [copyStatus, setCopyStatus] = useState(null);
+  const [state, setState] = useState<LabState>({ status: "idle" });
+  const [copyStatus, setCopyStatus] = useState<string | null>(null);
 
   const runProof = async () => {
     setCopyStatus(null);
@@ -35,7 +57,7 @@ export function SsrProofLab({
       const homeHtml = await homeRes.text();
       const home = analyzeSsrHtml(homeHtml, { expectFallbackCount });
 
-      const failures = [];
+      const failures: FailureAnalysis[] = [];
       for (const route of failureRoutes) {
         const res = await fetch(route.path, {
           cache: "no-store",
@@ -79,7 +101,9 @@ export function SsrProofLab({
       await navigator.clipboard.writeText(markdown);
       setCopyStatus("Copied markdown report to clipboard.");
     } catch {
-      setCopyStatus("Clipboard unavailable — select the SSR HTML excerpt instead.");
+      setCopyStatus(
+        "Clipboard unavailable — select the SSR HTML excerpt instead.",
+      );
     }
   };
 

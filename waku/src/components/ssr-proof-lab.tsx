@@ -1,14 +1,17 @@
-// @ts-nocheck
 "use client";
 
 import { Suspense, lazy } from "react";
+import type { FailureRoute } from "./ssr-proof-lab-impl";
 
 const SsrProofLabImpl = lazy(() =>
-  import('./ssr-proof-lab-impl').then((mod) => ({ default: mod.SsrProofLab })),
+  import("./ssr-proof-lab-impl").then((mod) => ({ default: mod.SsrProofLab })),
 );
 
-/** @param {Record<string, unknown>} props */
-export function SsrProofLab(props) {
+export function SsrProofLab(props: {
+  frameworkName: string;
+  expectFallbackCount: number;
+  failureRoutes?: FailureRoute[];
+}) {
   return (
     <Suspense
       fallback={
