@@ -6,7 +6,7 @@
   "scripts": {
     "install:all": "npm ci --prefix app-router && pnpm install --frozen-lockfile --dir pages-router && npm ci --prefix tanstack-start && pnpm install --frozen-lockfile --dir waku",
     "typecheck": "npm run typecheck --prefix app-router && pnpm --dir pages-router run typecheck && npm run typecheck --prefix tanstack-start && pnpm --dir waku run typecheck",
-    "lint": "npm run lint --prefix app-router && pnpm --dir pages-router run lint",
+    "lint": "npm run lint --prefix app-router && pnpm --dir pages-router run lint && npm run lint --prefix tanstack-start && pnpm --dir waku run lint",
     "build": "npm run build --prefix app-router && pnpm --dir pages-router run build && npm run build --prefix tanstack-start && pnpm --dir waku run build",
     "test": "node --test tests/*.test.mjs",
     "check": "npm run typecheck && npm run lint && npm run build && npm test",
