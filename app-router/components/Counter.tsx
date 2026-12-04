@@ -93,7 +93,10 @@ export function Counter({ storageKey }: CounterProps) {
         </div>
         <div className="flex flex-wrap justify-between gap-2">
           <dt className="text-zinc-700 dark:text-zinc-300">Online</dt>
-          <dd className="font-mono text-zinc-950 dark:text-zinc-50">
+          <dd
+            className="font-mono text-zinc-950 dark:text-zinc-50"
+            aria-live="polite"
+          >
             {online ? "yes" : "no"}
           </dd>
         </div>

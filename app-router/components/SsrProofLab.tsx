@@ -114,9 +114,15 @@ export function SsrProofLab({
       </div>
 
       {state.status === "idle" ? (
-        <p className="mt-4 text-sm text-zinc-700 dark:text-zinc-300">
+        <p role="status" className="mt-4 text-sm text-zinc-700 dark:text-zinc-300">
           No proof yet. Run the check to compare SSR HTML against the hydrated
           UI you see above.
+        </p>
+      ) : null}
+
+      {state.status === "running" ? (
+        <p role="status" className="mt-4 text-sm text-zinc-700 dark:text-zinc-300">
+          Fetching and analyzing SSR HTML…
         </p>
       ) : null}
 
