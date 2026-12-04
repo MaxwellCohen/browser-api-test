@@ -1,14 +1,9 @@
-import { Suspense, lazy } from 'react';
+import { Suspense } from 'react';
 import { Link, createFileRoute } from '@tanstack/react-router';
 import { FrameworkSwitcher } from '../../../shared/FrameworkSwitcher';
+import { SsrProofLab } from '../components/SsrProofLab';
 import { WithUseClient } from '../components/with-use-client';
 import { WithoutUseClient } from '../components/without-use-client';
-
-const SsrProofLab = lazy(() =>
-  import('../components/SsrProofLab').then((mod) => ({
-    default: mod.SsrProofLab,
-  })),
-);
 
 export const Route = createFileRoute('/')({ component: Home });
 
@@ -91,25 +86,17 @@ function Home() {
         </section>
       </div>
 
-      <Suspense
-        fallback={
-          <p role="status" className="text-sm text-zinc-700 dark:text-zinc-300">
-            Loading SSR Proof Lab…
-          </p>
-        }
-      >
-        <SsrProofLab
-          frameworkName="TanStack Start"
-          expectFallbackCount={2}
-          failureRoutes={[
-            {
-              path: '/without-suspense',
-              kind: 'without-suspense',
-              label: 'Missing Suspense boundary',
-            },
-          ]}
-        />
-      </Suspense>
+      <SsrProofLab
+        frameworkName="TanStack Start"
+        expectFallbackCount={2}
+        failureRoutes={[
+          {
+            path: '/without-suspense',
+            kind: 'without-suspense',
+            label: 'Missing Suspense boundary',
+          },
+        ]}
+      />
 
       <nav
         aria-label="Intentional failure demos"
