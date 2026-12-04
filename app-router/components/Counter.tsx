@@ -27,9 +27,16 @@ export function Counter({ storageKey }: CounterProps) {
   );
   const [storageError, setStorageError] = useState<string | null>(null);
   const [online, setOnline] = useState(() => navigator.onLine);
+  const [activeStorageKey, setActiveStorageKey] = useState(storageKey);
   const url = window.location.href;
   const language = navigator.language;
   const timeZone = Intl.DateTimeFormat().resolvedOptions().timeZone;
+
+  if (storageKey !== activeStorageKey) {
+    setActiveStorageKey(storageKey);
+    setCount(readStoredCount(storageKey));
+    setStorageError(null);
+  }
 
   useEffect(() => {
     const handleResize = () =>
@@ -45,11 +52,6 @@ export function Counter({ storageKey }: CounterProps) {
       window.removeEventListener("offline", handleOffline);
     };
   }, []);
-
-  useEffect(() => {
-    setCount(readStoredCount(storageKey));
-    setStorageError(null);
-  }, [storageKey]);
 
   const updateCount = (action: "increment" | "decrement" | "reset") => {
     setCount((prev) => {
