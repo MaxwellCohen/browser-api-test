@@ -1,24 +1,9 @@
 import { Suspense } from "react";
-import dynamic from "next/dynamic";
 import Head from "next/head";
 import Link from "next/link";
+import { SsrProofLab } from "@/components/SsrProofLab";
 import { WithUseClient } from "@/components/with-use-client";
 import { WithoutUseClient } from "@/components/without-use-client";
-
-const SsrProofLab = dynamic(
-  () =>
-    import("@/components/SsrProofLab").then((mod) => ({
-      default: mod.SsrProofLab,
-    })),
-  {
-    ssr: false,
-    loading: () => (
-      <p role="status" className="text-sm text-zinc-700 dark:text-zinc-300">
-        Loading SSR Proof Lab…
-      </p>
-    ),
-  },
-);
 
 export default function Home() {
   return (
