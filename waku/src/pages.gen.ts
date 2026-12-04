@@ -8,12 +8,15 @@ import type { getConfig as File_About_getConfig } from './pages/about';
 // prettier-ignore
 import type { getConfig as File_Index_getConfig } from './pages/index';
 // prettier-ignore
+import type { getConfig as File_WithoutSuspense_getConfig } from './pages/without-suspense';
+// prettier-ignore
 import type { getConfig as File_WithoutUseClient_getConfig } from './pages/without-use-client';
 
 // prettier-ignore
 type Page =
 | ({ path: '/about' } & GetConfigResponse<typeof File_About_getConfig>)
 | ({ path: '/' } & GetConfigResponse<typeof File_Index_getConfig>)
+| ({ path: '/without-suspense' } & GetConfigResponse<typeof File_WithoutSuspense_getConfig>)
 | ({ path: '/without-use-client' } & GetConfigResponse<typeof File_WithoutUseClient_getConfig>);
 
 // prettier-ignore

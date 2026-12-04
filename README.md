@@ -2,12 +2,12 @@
 
 Side-by-side comparison of React canary's `use(browser())` API (`import { browser } from 'react-dom'`) across four React frameworks:
 
-| Framework | Directory | Dev Port | Rendering Model | `use(browser())` with `"use client"` | `use(browser())` without `"use client"` |
-| --- | --- | --- | --- | --- | --- |
-| Next.js App Router | `app-router/` | `3001` | RSC + SSR | Works (suspends on SSR, reads browser APIs on client) | Fails in RSC (`react-dom` under `react-server` omits `browser()`) — live demo at `/without-use-client` |
-| Next.js Pages Router | `pages-router/` | `3002` | SSR (No RSC) | Works | Works |
-| TanStack Start | `tanstack-start/` | `3003` | Isomorphic SSR (No RSC) | Works | Works |
-| Waku | `waku/` | `3004` | RSC + SSR | Works | Fails in RSC (`react-dom` under `react-server` omits `browser()`) — live demo at `/without-use-client` |
+| Framework | Directory | Dev Port | Rendering Model | `use(browser())` with `"use client"` | `use(browser())` without `"use client"` | Without `<Suspense>` (`/without-suspense`) |
+| --- | --- | --- | --- | --- | --- | --- |
+| Next.js App Router | `app-router/` | `3001` | RSC + SSR | Works (suspends on SSR, reads browser APIs on client) | Fails in RSC (`react-dom` under `react-server` omits `browser()`) — live demo at `/without-use-client` | SSR fails (HTTP 500 / `__next_error__`) |
+| Next.js Pages Router | `pages-router/` | `3002` | SSR (No RSC) | Works | Works | SSR fails (HTTP 500) |
+| TanStack Start | `tanstack-start/` | `3003` | Isomorphic SSR (No RSC) | Works | Works | SSR emits an empty recoverable hole (no fallback, no browser content) |
+| Waku | `waku/` | `3004` | RSC + SSR | Works | Fails in RSC (`react-dom` under `react-server` omits `browser()`) — live demo at `/without-use-client` | SSR fails (HTTP 500: outside a Suspense boundary) |
 
 ## What each app demonstrates
 

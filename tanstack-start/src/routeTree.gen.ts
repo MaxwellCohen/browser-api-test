@@ -10,33 +10,43 @@
 
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
+import { Route as WithoutSuspenseRouteImport } from './routes/without-suspense'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
   path: '/',
   getParentRoute: () => rootRouteImport,
 } as any)
+const WithoutSuspenseRoute = WithoutSuspenseRouteImport.update({
+  id: '/without-suspense',
+  path: '/without-suspense',
+  getParentRoute: () => rootRouteImport,
+} as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
+  '/without-suspense': typeof WithoutSuspenseRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
+  '/without-suspense': typeof WithoutSuspenseRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
+  '/without-suspense': typeof WithoutSuspenseRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
-  fullPaths: '/'
+  fullPaths: '/' | '/without-suspense'
   fileRoutesByTo: FileRoutesByTo
-  to: '/'
-  id: '__root__' | '/'
+  to: '/' | '/without-suspense'
+  id: '__root__' | '/' | '/without-suspense'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
+  WithoutSuspenseRoute: typeof WithoutSuspenseRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -48,11 +58,19 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof IndexRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/without-suspense': {
+      id: '/without-suspense'
+      path: '/without-suspense'
+      fullPath: '/without-suspense'
+      preLoaderRoute: typeof WithoutSuspenseRouteImport
+      parentRoute: typeof rootRouteImport
+    }
   }
 }
 
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
+  WithoutSuspenseRoute: WithoutSuspenseRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)

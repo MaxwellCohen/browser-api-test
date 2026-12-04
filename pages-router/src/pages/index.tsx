@@ -1,5 +1,6 @@
 import { Suspense } from "react";
 import Head from "next/head";
+import Link from "next/link";
 import { WithUseClient } from "@/components/with-use-client";
 import { WithoutUseClient } from "@/components/without-use-client";
 
@@ -84,6 +85,15 @@ export default function Home() {
             </Suspense>
           </section>
         </div>
+
+        <nav className="border-t border-zinc-200 pt-4 text-sm dark:border-zinc-800">
+          <Link
+            href="/without-suspense"
+            className="font-medium text-blue-600 underline hover:text-blue-700 dark:text-blue-400"
+          >
+            Also try /without-suspense (missing &lt;Suspense&gt; boundary) →
+          </Link>
+        </nav>
       </main>
     </>
   );
