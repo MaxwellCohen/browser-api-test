@@ -32,7 +32,7 @@ npm run dev:tanstack-start  # http://localhost:3003
 npm run dev:waku            # http://localhost:3004
 ```
 
-Verify everything (typecheck, lint, production builds, and end-to-end SSR/RSC tests):
+Verify everything (typecheck, lint, production builds, SSR/RSC wire tests, and Playwright hydration E2E tests — requires Google Chrome on the host):
 
 ```bash
 npm run check

@@ -1,17 +1,21 @@
 {
   "name": "browser-api-test",
   "private": true,
+  "version": "1.0.0",
   "description": "Compare React's use(browser()) API across Next.js App Router, Next.js Pages Router, TanStack Start, and Waku.",
   "scripts": {
     "install:all": "npm ci --prefix app-router && pnpm install --frozen-lockfile --dir pages-router && npm ci --prefix tanstack-start && pnpm install --frozen-lockfile --dir waku",
     "typecheck": "npm run typecheck --prefix app-router && pnpm --dir pages-router run typecheck && npm run typecheck --prefix tanstack-start && pnpm --dir waku run typecheck",
     "lint": "npm run lint --prefix app-router && pnpm --dir pages-router run lint",
     "build": "npm run build --prefix app-router && pnpm --dir pages-router run build && npm run build --prefix tanstack-start && pnpm --dir waku run build",
-    "test": "node --test tests/browser-api.test.mjs",
+    "test": "node --test tests/*.test.mjs",
     "check": "npm run typecheck && npm run lint && npm run build && npm test",
     "dev:app-router": "npm run dev --prefix app-router -- -p 3001",
     "dev:pages-router": "pnpm --dir pages-router run dev -- -p 3002",
     "dev:tanstack-start": "npm run dev --prefix tanstack-start -- --port 3003",
     "dev:waku": "pnpm --dir waku run dev -- -p 3004"
+  },
+  "devDependencies": {
+    "playwright": "^1.51.0"
   }
 }

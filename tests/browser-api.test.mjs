@@ -1,99 +1,21 @@
 import assert from 'node:assert/strict';
-import { execFileSync, spawn } from 'node:child_process';
-import { existsSync, readFileSync } from 'node:fs';
+import { execFileSync } from 'node:child_process';
+import { readFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
-import net from 'node:net';
 import path from 'node:path';
 import test from 'node:test';
-import { fileURLToPath } from 'node:url';
-
-const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
-const FALLBACK_TEXT = 'from server... (waiting for browser)';
-const CLIENT_ONLY_TEXT = 'Browser APIs active (rendered on client only)';
-const FLIGHT_ERROR_CHUNK_RE = /\d+:E\{\\"digest\\":/;
-
-function getFreePort() {
-  return new Promise((resolve, reject) => {
-    const server = net.createServer();
-    server.unref();
-    server.on('error', reject);
-    server.listen(0, '127.0.0.1', () => {
-      const address = server.address();
-      const port = typeof address === 'object' && address ? address.port : 0;
-      server.close((err) => (err ? reject(err) : resolve(port)));
-    });
-  });
-}
-
-async function waitForServer(url, proc, getLogs, timeoutMs = 15_000) {
-  const start = Date.now();
-  while (Date.now() - start < timeoutMs) {
-    if (proc.exitCode !== null) {
-      throw new Error(
-        `Server exited early with code ${proc.exitCode}.\nLogs:\n${getLogs()}`,
-      );
-    }
-    try {
-      const res = await fetch(url);
-      return res;
-    } catch {
-      await new Promise((r) => setTimeout(r, 150));
-    }
-  }
-  throw new Error(
-    `Timed out waiting for ${url} after ${timeoutMs}ms.\nLogs:\n${getLogs()}`,
-  );
-}
-
-async function withServer({ cmd, args, cwd, env, url }, fn) {
-  const proc = spawn(cmd, args, {
-    cwd,
-    env: { ...process.env, ...env },
-    stdio: ['ignore', 'pipe', 'pipe'],
-  });
-  let logs = '';
-  proc.stdout.on('data', (chunk) => {
-    logs += chunk.toString();
-  });
-  proc.stderr.on('data', (chunk) => {
-    logs += chunk.toString();
-  });
-
-  try {
-    const initialRes = await waitForServer(url, proc, () => logs);
-    await fn({ initialRes, getLogs: () => logs });
-  } finally {
-    if (proc.exitCode === null) {
-      proc.kill('SIGTERM');
-      await new Promise((resolve) => {
-        const timer = setTimeout(() => {
-          if (proc.exitCode === null) proc.kill('SIGKILL');
-          resolve();
-        }, 3000);
-        proc.once('exit', () => {
-          clearTimeout(timer);
-          resolve();
-        });
-      });
-    }
-  }
-}
-
-function countOccurrences(haystack, needle) {
-  return haystack.split(needle).length - 1;
-}
-
-function stripScripts(html) {
-  return html.replace(/<script\b[^>]*>[\s\S]*?<\/script>/gi, '');
-}
-
-function assertBuilt(relativePath, appName) {
-  const fullPath = path.join(ROOT, relativePath);
-  assert.ok(
-    existsSync(fullPath),
-    `Expected build output at ${relativePath} for ${appName}. Run "npm run build" first.`,
-  );
-}
+import {
+  APP_SERVERS,
+  CLIENT_ONLY_TEXT,
+  FALLBACK_TEXT,
+  FLIGHT_ERROR_CHUNK_RE,
+  ROOT,
+  assertBuilt,
+  countOccurrences,
+  getFreePort,
+  stripScripts,
+  withServer,
+} from './helpers.mjs';
 
 test('react-dom exports browser() in client/SSR runtimes and omits it under react-server', () => {
   const recoverableSymbol = Symbol.for('react.recoverable');
@@ -136,7 +58,6 @@ test('react-dom exports browser() in client/SSR runtimes and omits it under reac
     );
   }
 
-  // Verify that under the react-server export condition, react-dom omits browser().
   const serverExportType = execFileSync(
     process.execPath,
     [
@@ -154,18 +75,13 @@ test('react-dom exports browser() in client/SSR runtimes and omits it under reac
 });
 
 test('Next.js App Router: / suspends with "use client" and /without-use-client reproduces RSC failure', async () => {
-  assertBuilt('app-router/.next/BUILD_ID', 'app-router');
+  assertBuilt(APP_SERVERS['app-router'].buildMarker, 'app-router');
   const port = await getFreePort();
   const baseUrl = `http://127.0.0.1:${port}`;
-  const nextBin = path.join(ROOT, 'app-router/node_modules/.bin/next');
+  const config = APP_SERVERS['app-router'].create(port);
 
   await withServer(
-    {
-      cmd: nextBin,
-      args: ['start', '-H', '127.0.0.1', '-p', String(port)],
-      cwd: path.join(ROOT, 'app-router'),
-      url: `${baseUrl}/`,
-    },
+    { ...config, url: `${baseUrl}/` },
     async ({ initialRes, getLogs }) => {
       assert.equal(initialRes.status, 200);
       const html = await initialRes.text();
@@ -212,18 +128,13 @@ test('Next.js App Router: / suspends with "use client" and /without-use-client r
 });
 
 test('Next.js Pages Router: both with and without "use client" suspend cleanly during SSR', async () => {
-  assertBuilt('pages-router/.next/BUILD_ID', 'pages-router');
+  assertBuilt(APP_SERVERS['pages-router'].buildMarker, 'pages-router');
   const port = await getFreePort();
   const baseUrl = `http://127.0.0.1:${port}`;
-  const nextBin = path.join(ROOT, 'pages-router/node_modules/.bin/next');
+  const config = APP_SERVERS['pages-router'].create(port);
 
   await withServer(
-    {
-      cmd: nextBin,
-      args: ['start', '-H', '127.0.0.1', '-p', String(port)],
-      cwd: path.join(ROOT, 'pages-router'),
-      url: `${baseUrl}/`,
-    },
+    { ...config, url: `${baseUrl}/` },
     async ({ initialRes }) => {
       assert.equal(initialRes.status, 200);
       const html = await initialRes.text();
@@ -244,18 +155,13 @@ test('Next.js Pages Router: both with and without "use client" suspend cleanly d
 });
 
 test('TanStack Start: both with and without "use client" suspend cleanly during SSR', async () => {
-  assertBuilt('tanstack-start/.output/server/index.mjs', 'tanstack-start');
+  assertBuilt(APP_SERVERS['tanstack-start'].buildMarker, 'tanstack-start');
   const port = await getFreePort();
   const baseUrl = `http://127.0.0.1:${port}`;
+  const config = APP_SERVERS['tanstack-start'].create(port);
 
   await withServer(
-    {
-      cmd: process.execPath,
-      args: ['.output/server/index.mjs'],
-      cwd: path.join(ROOT, 'tanstack-start'),
-      env: { HOST: '127.0.0.1', PORT: String(port) },
-      url: `${baseUrl}/`,
-    },
+    { ...config, url: `${baseUrl}/` },
     async ({ initialRes }) => {
       assert.equal(initialRes.status, 200);
       const html = await initialRes.text();
@@ -276,7 +182,7 @@ test('TanStack Start: both with and without "use client" suspend cleanly during 
 });
 
 test('Waku: static / suspends cleanly without RSC errors and dynamic /without-use-client reproduces RSC failure', async () => {
-  assertBuilt('waku/dist/public/index.html', 'waku');
+  assertBuilt(APP_SERVERS.waku.buildMarker, 'waku');
   const staticHtml = readFileSync(
     path.join(ROOT, 'waku/dist/public/index.html'),
     'utf8',
@@ -288,15 +194,10 @@ test('Waku: static / suspends cleanly without RSC errors and dynamic /without-us
 
   const port = await getFreePort();
   const baseUrl = `http://127.0.0.1:${port}`;
-  const wakuBin = path.join(ROOT, 'waku/node_modules/.bin/waku');
+  const config = APP_SERVERS.waku.create(port);
 
   await withServer(
-    {
-      cmd: wakuBin,
-      args: ['start', '-h', '127.0.0.1', '-p', String(port)],
-      cwd: path.join(ROOT, 'waku'),
-      url: `${baseUrl}/`,
-    },
+    { ...config, url: `${baseUrl}/` },
     async ({ initialRes, getLogs }) => {
       assert.equal(initialRes.status, 200);
       const html = await initialRes.text();
