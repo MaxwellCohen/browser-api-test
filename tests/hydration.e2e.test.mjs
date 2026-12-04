@@ -46,7 +46,7 @@ async function assertHydrationAndPersistence({
     `${appName} should hydrate ${expectedPanels} browser-API panel(s)`,
   );
 
-  const firstCount = page.locator('p[aria-live="polite"]').first();
+  const firstCount = page.getByText(/^Count: \d+$/).first();
   assert.match(await firstCount.innerText(), /Count: \d+/);
 
   const viewportText = await page
@@ -69,14 +69,7 @@ async function assertHydrationAndPersistence({
     10,
   );
   await page.getByRole('button', { name: 'Increment count' }).first().click();
-  await page.waitForFunction(
-    (expected) => {
-      const el = document.querySelector('p[aria-live="polite"]');
-      return el && el.textContent === `Count: ${expected}`;
-    },
-    before + 1,
-    { timeout: 5_000 },
-  );
+  await page.getByText(`Count: ${before + 1}`).first().waitFor({ timeout: 5_000 });
 
   const stored = await page.evaluate(
     (key) => window.localStorage.getItem(key),
@@ -86,10 +79,7 @@ async function assertHydrationAndPersistence({
 
   await page.reload({ waitUntil: 'domcontentloaded' });
   await page.waitForSelector(`text=${CLIENT_ONLY_TEXT}`, { timeout: 15_000 });
-  const afterReload = await page
-    .locator('p[aria-live="polite"]')
-    .first()
-    .innerText();
+  const afterReload = await page.getByText(/^Count: \d+$/).first().innerText();
   assert.equal(afterReload, `Count: ${before + 1}`);
 
   const hydrationErrors = [
