@@ -1,5 +1,6 @@
 import { Suspense, lazy } from 'react';
 import { Link, createFileRoute } from '@tanstack/react-router';
+import { FrameworkSwitcher } from '../../../shared/FrameworkSwitcher';
 import { WithUseClient } from '../components/with-use-client';
 import { WithoutUseClient } from '../components/without-use-client';
 
@@ -37,6 +38,8 @@ function Home() {
           both with and without <code className="font-mono">&quot;use client&quot;</code>.
         </p>
       </header>
+
+      <FrameworkSwitcher current="tanstack-start" />
 
       <div className="grid grid-cols-1 gap-6 md:grid-cols-2">
         <section className="flex flex-col gap-4 rounded-xl border border-zinc-200 bg-white p-5 shadow-xs dark:border-zinc-800 dark:bg-zinc-900">

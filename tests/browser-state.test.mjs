@@ -1,6 +1,8 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import {
+  formatColorScheme,
+  formatMotionPreference,
   formatViewport,
   nextCount,
   parseStoredCount,
@@ -31,4 +33,11 @@ test('nextCount supports increment, decrement, reset, and absolute set', () => {
   assert.equal(nextCount(Number.NaN, 'increment'), 1);
   assert.equal(nextCount(2, 'noop'), 2);
   assert.equal(nextCount(2, Number.NaN), 2);
+});
+
+test('formatColorScheme and formatMotionPreference map matchMedia booleans', () => {
+  assert.equal(formatColorScheme(true), 'dark');
+  assert.equal(formatColorScheme(false), 'light');
+  assert.equal(formatMotionPreference(true), 'reduce');
+  assert.equal(formatMotionPreference(false), 'no-preference');
 });

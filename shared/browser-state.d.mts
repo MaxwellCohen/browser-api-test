@@ -4,3 +4,7 @@ export function nextCount(
   current: number,
   action: "increment" | "decrement" | "reset" | number,
 ): number;
+export function formatColorScheme(matchesDark: boolean): "dark" | "light";
+export function formatMotionPreference(
+  prefersReducedMotion: boolean,
+): "reduce" | "no-preference";
