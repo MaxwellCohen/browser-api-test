@@ -1,10 +1,12 @@
-import { use } from 'react';
-import { browser } from 'react-dom';
-import { Counter } from './Counter';
+import { use } from "react";
+import { browser } from "react-dom";
+import { Counter } from "./Counter";
 
-export function WithoutUseClient() {
-  console.log('WithoutUseClient rendered');
+export function WithoutUseClient({
+  storageKey = "browser-api-test:pages-router:without-use-client",
+}: {
+  storageKey?: string;
+}) {
   use(browser());
-  console.log('WithoutUseClient rendered after browser');
-  return <Counter />;
+  return <Counter storageKey={storageKey} />;
 }

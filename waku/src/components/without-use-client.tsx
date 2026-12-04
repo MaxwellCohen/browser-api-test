@@ -2,9 +2,11 @@ import { use } from 'react';
 import { browser } from 'react-dom';
 import { Counter } from './counter';
 
-export function WithoutUseClient() {
-  console.log('WithoutUseClient rendered');
+export function WithoutUseClient({
+  storageKey = 'browser-api-test:waku:without-use-client',
+}: {
+  storageKey?: string;
+}) {
   use(browser());
-  console.log('WithoutUseClient rendered after browser');
-  return <Counter />;
+  return <Counter storageKey={storageKey} />;
 }

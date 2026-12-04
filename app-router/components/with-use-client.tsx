@@ -4,9 +4,11 @@ import { use } from "react";
 import { browser } from "react-dom";
 import { Counter } from "./Counter";
 
-export function WithUseClient() {
-  console.log("WithUseClient rendered");
+export function WithUseClient({
+  storageKey = "browser-api-test:app-router:with-use-client",
+}: {
+  storageKey?: string;
+}) {
   use(browser());
-  console.log("WithUseClient rendered after browser");
-  return <Counter />;
+  return <Counter storageKey={storageKey} />;
 }
