@@ -5,6 +5,11 @@ import { defineConfig } from 'waku/config';
 
 export default defineConfig({
   vite: {
+    server: {
+      fs: {
+        allow: ['..'],
+      },
+    },
     plugins: [
       tailwindcss(),
       react(),
