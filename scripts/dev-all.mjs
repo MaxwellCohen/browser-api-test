@@ -29,7 +29,7 @@ const APPS = [
     color: COLORS.green,
     port: 3002,
     cmd: 'pnpm',
-    args: ['--dir', 'pages-router', 'run', 'dev', '--', '-p', '3002'],
+    args: ['--dir', 'pages-router', 'run', 'dev', '-p', '3002'],
   },
   {
     name: 'tanstack-start',
@@ -43,7 +43,7 @@ const APPS = [
     color: COLORS.cyan,
     port: 3004,
     cmd: 'pnpm',
-    args: ['--dir', 'waku', 'run', 'dev', '--', '-p', '3004'],
+    args: ['--dir', 'waku', 'run', 'dev', '-p', '3004'],
   },
 ];
 

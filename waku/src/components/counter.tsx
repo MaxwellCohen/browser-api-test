@@ -2,6 +2,8 @@
 
 import { useEffect, useId, useState } from "react";
 import {
+  formatColorScheme,
+  formatMotionPreference,
   formatViewport,
   nextCount,
   parseStoredCount,
@@ -19,12 +21,26 @@ function readStoredCount(storageKey: string): number {
   }
 }
 
+function readColorScheme(): string {
+  return formatColorScheme(
+    window.matchMedia("(prefers-color-scheme: dark)").matches,
+  );
+}
+
+function readMotionPreference(): string {
+  return formatMotionPreference(
+    window.matchMedia("(prefers-reduced-motion: reduce)").matches,
+  );
+}
+
 export function Counter({ storageKey }: CounterProps) {
   const titleId = useId();
   const [count, setCount] = useState<number>(() => readStoredCount(storageKey));
   const [viewport, setViewport] = useState<string>(() =>
     formatViewport(window.innerWidth, window.innerHeight),
   );
+  const [colorScheme, setColorScheme] = useState(readColorScheme);
+  const [motionPreference, setMotionPreference] = useState(readMotionPreference);
   const [storageError, setStorageError] = useState<string | null>(null);
   const [online, setOnline] = useState(() => navigator.onLine);
   const [activeStorageKey, setActiveStorageKey] = useState(storageKey);
@@ -43,13 +59,23 @@ export function Counter({ storageKey }: CounterProps) {
       setViewport(formatViewport(window.innerWidth, window.innerHeight));
     const handleOnline = () => setOnline(true);
     const handleOffline = () => setOnline(false);
+    const colorQuery = window.matchMedia("(prefers-color-scheme: dark)");
+    const motionQuery = window.matchMedia("(prefers-reduced-motion: reduce)");
+    const handleColor = () => setColorScheme(formatColorScheme(colorQuery.matches));
+    const handleMotion = () =>
+      setMotionPreference(formatMotionPreference(motionQuery.matches));
+
     window.addEventListener("resize", handleResize);
     window.addEventListener("online", handleOnline);
     window.addEventListener("offline", handleOffline);
+    colorQuery.addEventListener("change", handleColor);
+    motionQuery.addEventListener("change", handleMotion);
     return () => {
       window.removeEventListener("resize", handleResize);
       window.removeEventListener("online", handleOnline);
       window.removeEventListener("offline", handleOffline);
+      colorQuery.removeEventListener("change", handleColor);
+      motionQuery.removeEventListener("change", handleMotion);
     };
   }, []);
 
@@ -86,6 +112,24 @@ export function Counter({ storageKey }: CounterProps) {
         <div className="flex flex-wrap justify-between gap-2">
           <dt className="text-zinc-700 dark:text-zinc-300">Viewport</dt>
           <dd className="font-mono text-zinc-950 dark:text-zinc-50">{viewport}</dd>
+        </div>
+        <div className="flex flex-wrap justify-between gap-2">
+          <dt className="text-zinc-700 dark:text-zinc-300">Color scheme</dt>
+          <dd
+            className="font-mono text-zinc-950 dark:text-zinc-50"
+            aria-live="polite"
+          >
+            {colorScheme}
+          </dd>
+        </div>
+        <div className="flex flex-wrap justify-between gap-2">
+          <dt className="text-zinc-700 dark:text-zinc-300">Reduced motion</dt>
+          <dd
+            className="font-mono text-zinc-950 dark:text-zinc-50"
+            aria-live="polite"
+          >
+            {motionPreference}
+          </dd>
         </div>
         <div className="flex flex-wrap justify-between gap-2">
           <dt className="text-zinc-700 dark:text-zinc-300">Language / TZ</dt>

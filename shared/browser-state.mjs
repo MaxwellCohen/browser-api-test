@@ -40,3 +40,19 @@ export function nextCount(current, action) {
   if (typeof action === 'number' && Number.isFinite(action)) return action;
   return base;
 }
+
+/**
+ * @param {boolean} matchesDark
+ * @returns {'dark' | 'light'}
+ */
+export function formatColorScheme(matchesDark) {
+  return matchesDark ? 'dark' : 'light';
+}
+
+/**
+ * @param {boolean} prefersReducedMotion
+ * @returns {'reduce' | 'no-preference'}
+ */
+export function formatMotionPreference(prefersReducedMotion) {
+  return prefersReducedMotion ? 'reduce' : 'no-preference';
+}

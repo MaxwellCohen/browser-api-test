@@ -4,6 +4,7 @@ import Link from "next/link";
 import { SsrProofLab } from "@/components/SsrProofLab";
 import { WithUseClient } from "@/components/with-use-client";
 import { WithoutUseClient } from "@/components/without-use-client";
+import { FrameworkSwitcher } from "../../../shared/FrameworkSwitcher";
 
 export default function Home() {
   return (
@@ -41,6 +42,8 @@ export default function Home() {
             live browser APIs.
           </p>
         </header>
+
+        <FrameworkSwitcher current="pages-router" />
 
         <div className="grid grid-cols-1 gap-6 md:grid-cols-2">
           <section className="flex flex-col gap-4 rounded-xl border border-zinc-200 bg-white p-5 shadow-xs dark:border-zinc-800 dark:bg-zinc-900">

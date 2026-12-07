@@ -6,6 +6,8 @@ import {
   analyzeFailureProbe,
   analyzeSsrHtml,
   countOccurrences,
+  excerptSsrHtml,
+  formatProofReportMarkdown,
   stripScripts,
 } from '../shared/ssr-html.mjs';
 
@@ -70,4 +72,38 @@ test('analyzeFailureProbe classifies without-use-client and without-suspense', (
     'without-suspense',
   );
   assert.equal(unexpected.ok, false);
+});
+
+test('excerptSsrHtml and formatProofReportMarkdown support the Proof Lab UI', () => {
+  const html = `<html><body><main class="${'x'.repeat(200)}">prefix ${FALLBACK_TEXT} suffix</main><script>x</script></body></html>`;
+  const excerpt = excerptSsrHtml(html, 300);
+  assert.match(excerpt, /from server/);
+  assert.ok(excerpt.startsWith('<main class='), 'excerpt starts at a tag boundary');
+  assert.equal(excerpt.includes('<script>'), false);
+
+  const home = analyzeSsrHtml(html, { expectFallbackCount: 1 });
+  const md = formatProofReportMarkdown({
+    frameworkName: 'Next.js App Router',
+    fetchedAt: '12:00:00',
+    home,
+    failures: [
+      {
+        path: '/without-suspense',
+        label: 'Missing Suspense',
+        ok: true,
+        detail: 'Detected missing-Suspense failure (HTTP 500)',
+        status: 500,
+        hasClientContent: false,
+        hasFlightError: false,
+        hasNextErrorShell: true,
+        hasInternalServerError: true,
+        hasEmptyRecoverableHole: false,
+        mentionsSuspense: true,
+        mentionsMissingBrowser: false,
+      },
+    ],
+  });
+  assert.match(md, /SSR Proof — Next\.js App Router/);
+  assert.match(md, /Home proof: PASS/);
+  assert.match(md, /without-suspense/);
 });

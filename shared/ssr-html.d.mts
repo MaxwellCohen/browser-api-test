@@ -33,3 +33,14 @@ export function analyzeFailureProbe(
   mentionsSuspense: boolean;
   mentionsMissingBrowser: boolean;
 };
+
+export function excerptSsrHtml(html: string, maxLen?: number): string;
+
+export function formatProofReportMarkdown(input: {
+  frameworkName: string;
+  fetchedAt: string;
+  home: ReturnType<typeof analyzeSsrHtml>;
+  failures: Array<
+    ReturnType<typeof analyzeFailureProbe> & { path: string; label: string }
+  >;
+}): string;
