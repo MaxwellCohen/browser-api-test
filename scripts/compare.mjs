@@ -19,12 +19,12 @@ import {
   withServer,
 } from '../tests/helpers.mjs';
 
-async function probeUrl(url, expectFallbackCount) {
+async function probeUrl(url, expectFallbackCount, timeoutMs = 8_000) {
   try {
     const res = await fetch(url, {
       cache: 'no-store',
       headers: { Accept: 'text/html' },
-      signal: AbortSignal.timeout(8_000),
+      signal: AbortSignal.timeout(timeoutMs),
     });
     const html = await res.text();
     const home = analyzeSsrHtml(html, { expectFallbackCount });
@@ -50,9 +50,11 @@ async function probeUrl(url, expectFallbackCount) {
 async function compareLive() {
   const rows = [];
   for (const fw of FRAMEWORKS) {
+    // Dev servers compile on first request, so allow a cold start.
     const result = await probeUrl(
       frameworkDevUrl(fw.port),
       fw.expectFallbackCount,
+      30_000,
     );
     rows.push({
       id: fw.id,

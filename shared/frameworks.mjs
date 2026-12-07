@@ -99,10 +99,12 @@ export function getFramework(id) {
 }
 
 /**
+ * Defaults to `localhost` because the Vite-based dev servers (TanStack Start,
+ * Waku) listen on IPv6 loopback only, so `127.0.0.1` cannot reach them.
  * @param {number} port
  * @param {string} [hostname]
  */
-export function frameworkDevUrl(port, hostname = '127.0.0.1') {
+export function frameworkDevUrl(port, hostname = 'localhost') {
   return `http://${hostname}:${port}/`;
 }
 

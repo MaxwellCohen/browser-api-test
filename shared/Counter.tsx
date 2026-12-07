@@ -1,4 +1,3 @@
-// @ts-nocheck — resolved against each app's React types via the bundler.
 "use client";
 
 import { useEffect, useId, useState } from "react";

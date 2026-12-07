@@ -19,7 +19,8 @@ test('FRAMEWORKS covers the four comparison targets on fixed ports', () => {
     ],
   );
   assert.equal(getFramework('waku').label, 'Waku');
-  assert.equal(frameworkDevUrl(3001), 'http://127.0.0.1:3001/');
+  assert.equal(frameworkDevUrl(3001), 'http://localhost:3001/');
+  assert.equal(frameworkDevUrl(3001, '127.0.0.1'), 'http://127.0.0.1:3001/');
 });
 
 test('formatComparisonMarkdown renders a stable table', () => {

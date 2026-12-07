@@ -11,9 +11,9 @@
     "test": "node --test tests/*.test.mjs",
     "check": "npm run typecheck && npm run lint && npm run build && npm test",
     "dev:app-router": "npm run dev --prefix app-router -- -p 3001",
-    "dev:pages-router": "pnpm --dir pages-router run dev -- -p 3002",
+    "dev:pages-router": "pnpm --dir pages-router run dev -p 3002",
     "dev:tanstack-start": "npm run dev --prefix tanstack-start -- --port 3003",
-    "dev:waku": "pnpm --dir waku run dev -- -p 3004",
+    "dev:waku": "pnpm --dir waku run dev -p 3004",
     "dev:all": "node scripts/dev-all.mjs",
     "compare": "node scripts/compare.mjs",
     "compare:live": "COMPARE_MODE=live node scripts/compare.mjs"

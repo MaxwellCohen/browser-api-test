@@ -75,9 +75,10 @@ test('analyzeFailureProbe classifies without-use-client and without-suspense', (
 });
 
 test('excerptSsrHtml and formatProofReportMarkdown support the Proof Lab UI', () => {
-  const html = `<html><body><main>prefix ${FALLBACK_TEXT} suffix</main><script>x</script></body></html>`;
-  const excerpt = excerptSsrHtml(html, 80);
+  const html = `<html><body><main class="${'x'.repeat(200)}">prefix ${FALLBACK_TEXT} suffix</main><script>x</script></body></html>`;
+  const excerpt = excerptSsrHtml(html, 300);
   assert.match(excerpt, /from server/);
+  assert.ok(excerpt.startsWith('<main class='), 'excerpt starts at a tag boundary');
   assert.equal(excerpt.includes('<script>'), false);
 
   const home = analyzeSsrHtml(html, { expectFallbackCount: 1 });

@@ -149,7 +149,9 @@ export function analyzeFailureProbe({ status, html, logs = '' }, kind) {
 export function excerptSsrHtml(html, maxLen = 900) {
   const dom = stripScripts(html);
   const idx = dom.indexOf(FALLBACK_TEXT);
-  const start = idx === -1 ? 0 : Math.max(0, idx - 120);
+  // Start at the tag that wraps the fallback so the excerpt never opens mid-attribute.
+  const tagStart = idx === -1 ? -1 : dom.lastIndexOf('<', idx);
+  const start = idx === -1 ? 0 : tagStart === -1 ? Math.max(0, idx - 120) : tagStart;
   const slice = dom.slice(start, start + maxLen).trim();
   return slice.length < dom.length ? `${slice}\n…` : slice;
 }
